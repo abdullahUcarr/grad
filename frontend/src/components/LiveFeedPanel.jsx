@@ -295,7 +295,7 @@ function LiveFeedPanel({
             alertHistory.map((alert) => {
               const isFraud = alert.status === 'FRAUD';
               const violatedRules = normalizeViolatedRules(alert.violatedRules);
-              const isFresh = Date.now() - (alert.receivedAt || 0) < 3000;
+              const isFresh = Boolean(alert.isFresh);
 
               return (
                 <div

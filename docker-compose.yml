@@ -91,7 +91,7 @@ services:
     environment:
       API_BASE_URL: http://worker-service:8081/api/queries
     depends_on:
-      api-service:
+      worker-service:
         condition: service_started
     stdin_open: true
     tty: true
@@ -104,7 +104,7 @@ services:
     ports:
       - "3000:5173"
     environment:
-      VITE_API_BASE_URL: http://localhost:8080
+      VITE_API_BASE_URL: http://localhost:8081
       VITE_WS_BASE_URL: http://localhost:8081
     depends_on:
       api-service:

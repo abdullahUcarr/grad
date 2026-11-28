@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
+// WebSocket yayını worker-service üzerindedir (varsayılan: 8081).
+const WS_BASE_URL = import.meta.env.VITE_WS_BASE_URL || 'http://localhost:8081';
+
 export function useFraudAlerts() {
   const [liveAlert, setLiveAlert] = useState(null);
   const [latestTransaction, setLatestTransaction] = useState(null);
@@ -17,10 +20,10 @@ export function useFraudAlerts() {
   }, [isPaused]);
 
   useEffect(() => {
-    const socket = new SockJS('http://localhost:8081/ws-alerts');
-
     const stompClient = new Client({
-      webSocketFactory: () => socket,
+      // Her (yeniden) bağlantı denemesinde yeni bir SockJS örneği gerekir;
+      // aynı socket nesnesi tekrar kullanılırsa reconnect çalışmaz.
+      webSocketFactory: () => new SockJS(`${WS_BASE_URL}/ws-alerts`),
       reconnectDelay: 5000,
       onConnect: () => {
         stompClient.subscribe('/topic/all-transactions', (message) => {
@@ -37,7 +40,12 @@ export function useFraudAlerts() {
 
           setAlertHistory((prev) => {
             if (pausedRef.current) return prev;
-            return [normalizedTransaction, ...prev].slice(0, 50);
+            // Highlight animasyonu sadece en son gelen kayıtta oynasın diye
+            // tazelik bilgisini render yerine mesaj geldiği anda işaretliyoruz.
+            const previous = prev.map((item) =>
+              item.isFresh ? { ...item, isFresh: false } : item
+            );
+            return [{ ...normalizedTransaction, isFresh: true }, ...previous].slice(0, 50);
           });
         });
 

@@ -8,7 +8,7 @@ export async function handleCheckUserStatus(args: Record<string, unknown>) {
     return errorResponse("Geçersiz userId. userId string olmalıdır.");
   }
 
-  const response = await apiClient.get(`/user/${userId}`, {
+  const response = await apiClient.get(`/user/${encodeURIComponent(userId)}`, {
     params: {
       startTime: 1,
       endTime: Date.now(),

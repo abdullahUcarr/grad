@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+// Query endpointleri worker-service üzerindedir (varsayılan: 8081).
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8081';
+
 const api = axios.create({
-  baseURL: 'http://localhost:8081/api/queries',
+  baseURL: `${API_BASE_URL}/api/queries`,
 });
 
 export const transactionService = {
@@ -18,13 +21,13 @@ export const transactionService = {
   },
 
   getUserTransactions({ userId, startTime, endTime, page = 0, size = 15 }) {
-    return api.get(`/user/${userId}`, {
+    return api.get(`/user/${encodeURIComponent(userId)}`, {
       params: { startTime, endTime, page, size },
     });
   },
 
   getUserTransactionsSummary({ userId, startTime, endTime }) {
-    return api.get(`/user/${userId}/summary`, {
+    return api.get(`/user/${encodeURIComponent(userId)}/summary`, {
       params: { startTime, endTime },
     });
   },

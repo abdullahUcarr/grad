@@ -7,7 +7,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
 import java.time.Duration;
 
 @Service
@@ -57,9 +59,17 @@ public class LocationResolutionService {
 
     private LocationCoordinatesDTO resolveFromOpenApi(String location) {
         try {
-            String url = "https://nominatim.openstreetmap.org/search?q=" +
-                    location.replace(" ", "%20") +
-                    "&format=json&limit=1";
+            // URI'yi tek seferde ve doğru şekilde encode ediyoruz. String URL verilirse
+            // RestTemplate onu tekrar encode eder ("%20" -> "%2520") ve çok kelimeli
+            // lokasyonlar (örn. "New York") çözümlenemez.
+            URI url = UriComponentsBuilder
+                    .fromUriString("https://nominatim.openstreetmap.org/search")
+                    .queryParam("q", location.trim())
+                    .queryParam("format", "json")
+                    .queryParam("limit", 1)
+                    .encode()
+                    .build()
+                    .toUri();
 
             System.out.println("Resolving location from API: " + location);
             System.out.println("Request URL: " + url);

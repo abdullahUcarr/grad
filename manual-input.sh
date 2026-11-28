@@ -26,14 +26,14 @@ TIMESTAMP=$(date +%s%3N)
 
 echo "🚀 İşlem gönderiliyor: Kullanıcı: $USER_ID, Tutar: $AMOUNT, Konum: $LOCATION"
 
-HTTP_CODE=$(curl -s -o /tmp/manual_input_response.txt -w "%{http_code}" -X POST http://localhost:8080/api/transactions \
-     -H "Content-Type: application/json" \
-     -d "{
-           \"userId\": \"$USER_ID\",
-           \"amount\": $AMOUNT,
-           \"location\": \"$LOCATION\",
-           \"timestamp\": $TIMESTAMP
-         }")
+BODY="{\"userId\": \"$USER_ID\", \"amount\": $AMOUNT, \"location\": \"$LOCATION\", \"timestamp\": $TIMESTAMP}"
+
+# Gövde stdin üzerinden gönderilir (--data-binary @-). Windows/Git Bash'te curl'e
+# argüman olarak verilen metin sistem kod sayfasına çevrildiği için "İzmir" gibi
+# Türkçe karakterler geçersiz UTF-8'e dönüşüyordu.
+HTTP_CODE=$(printf '%s' "$BODY" | curl -s -o /tmp/manual_input_response.txt -w "%{http_code}" -X POST http://localhost:8080/api/transactions \
+     -H "Content-Type: application/json; charset=UTF-8" \
+     --data-binary @-)
 
 echo "📡 HTTP Durum Kodu: $HTTP_CODE"
 cat /tmp/manual_input_response.txt
